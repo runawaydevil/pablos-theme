@@ -1,0 +1,102 @@
+name: Release Theme
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version in semver format
+        required: true
+        default: 0.0.1
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.11.1
+
+      - name: Setup Yarn
+        run: |
+          corepack enable
+          corepack prepare yarn@1.22.22 --activate
+
+      - name: Validate release version
+        shell: bash
+        run: |
+          VERSION="${{ github.event.inputs.version }}"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Version must follow semver, for example 0.0.1"
+            exit 1
+          fi
+
+      - name: Ensure release tag does not already exist
+        shell: bash
+        run: |
+          VERSION="${{ github.event.inputs.version }}"
+          git fetch --tags
+          if git rev-parse "v$VERSION" >/dev/null 2>&1; then
+            echo "Tag v$VERSION already exists."
+            exit 1
+          fi
+
+      - name: Synchronize version files
+        run: node .github/scripts/set-version.cjs "${{ github.event.inputs.version }}"
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Validate theme
+        run: yarn test:ci
+
+      - name: Package theme
+        run: yarn zip
+
+      - name: Rename release artifact
+        shell: bash
+        run: |
+          VERSION="${{ github.event.inputs.version }}"
+          mv "dist/pablos-theme.zip" "dist/pablos-theme-$VERSION.zip"
+
+      - name: Configure Git author
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Commit release files
+        shell: bash
+        run: |
+          VERSION="${{ github.event.inputs.version }}"
+          git add package.json package-lock.json assets/built
+          if ! git diff --cached --quiet; then
+            git commit -m "release: v$VERSION"
+          else
+            echo "No version file changes to commit."
+          fi
+
+      - name: Create and push tag
+        shell: bash
+        run: |
+          VERSION="${{ github.event.inputs.version }}"
+          git tag "v$VERSION"
+          git push origin HEAD
+          git push origin "v$VERSION"
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.event.inputs.version }}
+          name: Pablo's Theme v${{ github.event.inputs.version }}
+          generate_release_notes: true
+          files: dist/pablos-theme-${{ github.event.inputs.version }}.zip
+

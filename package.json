@@ -110,6 +110,21 @@
                 "type": "text",
                 "description": "Defaults to site description when empty"
             },
+            "theme_accent_color": {
+                "type": "color",
+                "default": "#72f14c",
+                "description": "Controls links, highlights, tags, and accent details across the theme"
+            },
+            "button_background_color": {
+                "type": "color",
+                "default": "#000000",
+                "description": "Controls the background color of buttons across the theme"
+            },
+            "button_text_color": {
+                "type": "color",
+                "default": "#ffffff",
+                "description": "Controls the text color used inside buttons"
+            },
             "social_x_url": {
                 "type": "text",
                 "description": "Full URL for your X or Twitter profile. Shows in the footer when set"
@@ -153,6 +168,12 @@
                 "description": "Defaults to site description when empty",
                 "visibility": "header_style:[Landing, Search]"
             },
+            "hero_youtube_url": {
+                "type": "text",
+                "group": "homepage",
+                "description": "Paste a YouTube link to use as the hero background video on Landing or Search headers",
+                "visibility": "header_style:[Landing, Search]"
+            },
             "background_image": {
                 "type": "boolean",
                 "default": true,
@@ -174,27 +195,6 @@
                 ],
                 "default": "List",
                 "group": "homepage"
-            },
-            "show_images_in_feed": {
-                "type": "boolean",
-                "default": true,
-                "group": "homepage",
-                "visibility": "post_feed_style:List"
-            },
-            "show_publication_info_sidebar": {
-                "type": "boolean",
-                "default": false,
-                "group": "homepage"
-            },
-            "show_post_metadata": {
-                "type": "boolean",
-                "default": true,
-                "group": "post"
-            },
-            "show_related_articles": {
-                "type": "boolean",
-                "default": true,
-                "group": "post"
             }
         }
     },

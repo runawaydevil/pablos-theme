@@ -35,6 +35,52 @@
     });
 })();
 
+/* Convert a Customize Theme YouTube URL into a looping hero embed */
+(function () {
+    const iframe = document.querySelector('.gh-header-video[data-youtube-url]');
+    if (!iframe) return;
+
+    const rawUrl = iframe.dataset.youtubeUrl?.trim();
+    if (!rawUrl) return;
+
+    const getYouTubeVideoId = function (urlLike) {
+        try {
+            const normalizedUrl = /^https?:\/\//i.test(urlLike) ? urlLike : `https://${urlLike}`;
+            const url = new URL(normalizedUrl);
+            const hostname = url.hostname.replace(/^www\./, '');
+
+            if (hostname === 'youtu.be') {
+                return url.pathname.split('/').filter(Boolean)[0] || null;
+            }
+
+            if (hostname.includes('youtube.com') || hostname.includes('youtube-nocookie.com')) {
+                if (url.pathname === '/watch') {
+                    return url.searchParams.get('v');
+                }
+
+                const segments = url.pathname.split('/').filter(Boolean);
+                if (segments.length >= 2 && ['embed', 'shorts', 'live', 'v'].includes(segments[0])) {
+                    return segments[1];
+                }
+            }
+        } catch (error) {
+            if (/^[\w-]{11}$/.test(urlLike)) {
+                return urlLike;
+            }
+        }
+
+        return null;
+    };
+
+    const videoId = getYouTubeVideoId(rawUrl);
+    if (!videoId) {
+        iframe.closest('.gh-header-video-wrap')?.remove();
+        return;
+    }
+
+    iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=0&modestbranding=1&playsinline=1&rel=0`;
+})();
+
 /* Add lightbox to gallery images */
 (function () {
     lightbox(

@@ -17,30 +17,69 @@
     {{!-- Theme assets - use the {{asset}} helper to reference styles & scripts, this will take care of caching and cache-busting automatically --}}
     <link rel="stylesheet" type="text/css" href="{{asset "built/screen.css"}}">
 
+    {{!-- Use the publication icon from Ghost Admin as the favicon when available --}}
+    {{#if @site.icon}}
+        <link rel="icon" href="{{@site.icon}}">
+        <link rel="shortcut icon" href="{{@site.icon}}">
+        <link rel="apple-touch-icon" href="{{@site.icon}}">
+    {{/if}}
+
     {{!-- Keep the site background locked to white --}}
     <style>
         :root {
             --background-color: #ffffff;
+            --theme-accent-color: {{#if @custom.theme_accent_color}}{{@custom.theme_accent_color}}{{else}}#72f14c{{/if}};
+            --theme-button-bg: {{#if @custom.button_background_color}}{{@custom.button_background_color}}{{else}}#000000{{/if}};
+            --theme-button-text: {{#if @custom.button_text_color}}{{@custom.button_text_color}}{{else}}#ffffff{{/if}};
         }
     </style>
 
     <script>
-        /* The script for calculating the color contrast has been taken from
-        https://gomakethings.com/dynamically-changing-the-text-color-based-on-background-color-contrast-with-vanilla-js/ */
-        var accentColor = getComputedStyle(document.documentElement).getPropertyValue('--background-color');
-        accentColor = accentColor.trim().slice(1);
+        (function () {
+            var root = document.documentElement;
+            var styles = getComputedStyle(root);
 
-        if (accentColor.length === 3) {
-            accentColor = accentColor[0] + accentColor[0] + accentColor[1] + accentColor[1] + accentColor[2] + accentColor[2];
-        }
+            var normalizeHex = function (value, fallback) {
+                var hex = (value || fallback || '').trim();
+                if (!hex) return fallback;
+                if (hex.charAt(0) !== '#') return fallback;
+                hex = hex.slice(1);
 
-        var r = parseInt(accentColor.substr(0, 2), 16);
-        var g = parseInt(accentColor.substr(2, 2), 16);
-        var b = parseInt(accentColor.substr(4, 2), 16);
-        var yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
-        var textColor = (yiq >= 128) ? 'dark' : 'light';
+                if (hex.length === 3) {
+                    hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+                }
 
-        document.documentElement.className = `has-${textColor}-text`;
+                return hex.length === 6 ? ('#' + hex) : fallback;
+            };
+
+            var hexToRgb = function (hex) {
+                var cleanHex = normalizeHex(hex, '#000000').slice(1);
+                var r = parseInt(cleanHex.substr(0, 2), 16);
+                var g = parseInt(cleanHex.substr(2, 2), 16);
+                var b = parseInt(cleanHex.substr(4, 2), 16);
+
+                return {
+                    r: r,
+                    g: g,
+                    b: b,
+                    value: r + ' ' + g + ' ' + b
+                };
+            };
+
+            var backgroundColor = normalizeHex(styles.getPropertyValue('--background-color'), '#ffffff');
+            var accentColor = normalizeHex(styles.getPropertyValue('--theme-accent-color'), '#72f14c');
+            var buttonColor = normalizeHex(styles.getPropertyValue('--theme-button-bg'), '#000000');
+            var bgRgb = hexToRgb(backgroundColor);
+            var accentRgb = hexToRgb(accentColor);
+            var buttonRgb = hexToRgb(buttonColor);
+            var yiq = ((bgRgb.r * 299) + (bgRgb.g * 587) + (bgRgb.b * 114)) / 1000;
+            var textColor = (yiq >= 128) ? 'dark' : 'light';
+
+            root.style.setProperty('--theme-accent-rgb', accentRgb.value);
+            root.style.setProperty('--theme-button-bg-rgb', buttonRgb.value);
+            root.classList.remove('has-light-text', 'has-dark-text');
+            root.classList.add('has-' + textColor + '-text');
+        })();
     </script>
 
     {{!-- This tag outputs all your advanced SEO meta, structured data, and other important settings, it should always be the last tag before the closing head tag --}}

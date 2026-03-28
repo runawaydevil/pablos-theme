@@ -17,7 +17,6 @@
                 <p class="gh-article-excerpt is-body">{{custom_excerpt}}</p>
             {{/if}}
 
-            {{#if @custom.show_post_metadata}}
             <div class="gh-article-meta">
                 <div class="gh-article-author-image instapaper_ignore">
                     {{#foreach authors}}
@@ -40,7 +39,6 @@
                     </div>
                 </div>
             </div>
-            {{/if}}
 
             {{> "feature-image"}}
 
@@ -62,36 +60,34 @@
 
 {{/post}}
 
-{{#if @custom.show_related_articles}}
-    {{#if primary_tag}}
-        {{#get "posts" include="authors" filter="tag:{{primary_tag.slug}}+id:-{{id}}" limit="4" as |related|}}
-            {{#if related}}
-                <section class="gh-container is-grid gh-outer">
-                    <div class="gh-container-inner gh-inner">
-                        <h2 class="gh-container-title">More in {{primary_tag.name}}</h2>
-                        <div class="gh-feed gh-related">
-                            {{#foreach related}}
-                                {{> "post-card" lazyLoad=true}}
-                            {{/foreach}}
-                        </div>
+{{#if primary_tag}}
+    {{#get "posts" include="authors" filter="tag:{{primary_tag.slug}}+id:-{{id}}" limit="4" as |related|}}
+        {{#if related}}
+            <section class="gh-container is-grid gh-outer">
+                <div class="gh-container-inner gh-inner">
+                    <h2 class="gh-container-title">More in {{primary_tag.name}}</h2>
+                    <div class="gh-feed gh-related">
+                        {{#foreach related}}
+                            {{> "post-card" lazyLoad=true}}
+                        {{/foreach}}
                     </div>
-                </section>
-            {{/if}}
-        {{/get}}
-    {{else}}
-        {{#get "posts" include="authors" filter="id:-{{id}}" limit="4" as |related|}}
-            {{#if related}}
-                <section class="gh-container is-grid gh-outer">
-                    <div class="gh-container-inner gh-inner">
-                        <h2 class="gh-container-title">Read next</h2>
-                        <div class="gh-feed gh-related">
-                            {{#foreach related}}
-                                {{> "post-card" lazyLoad=true}}
-                            {{/foreach}}
-                        </div>
+                </div>
+            </section>
+        {{/if}}
+    {{/get}}
+{{else}}
+    {{#get "posts" include="authors" filter="id:-{{id}}" limit="4" as |related|}}
+        {{#if related}}
+            <section class="gh-container is-grid gh-outer">
+                <div class="gh-container-inner gh-inner">
+                    <h2 class="gh-container-title">Read next</h2>
+                    <div class="gh-feed gh-related">
+                        {{#foreach related}}
+                            {{> "post-card" lazyLoad=true}}
+                        {{/foreach}}
                     </div>
-                </section>
-            {{/if}}
-        {{/get}}
-    {{/if}}
+                </div>
+            </section>
+        {{/if}}
+    {{/get}}
 {{/if}}

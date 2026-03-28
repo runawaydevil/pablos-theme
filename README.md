@@ -1,5 +1,7 @@
 # Pablo's Theme
 
+![Captura do tema Pablo's Theme](img/screenshot.png)
+
 `Pablo's Theme` is a custom Ghost theme built on top of a strong editorial foundation and reshaped into a warmer, bolder publication layout. It keeps the flexible Ghost templating model while giving the site a more authorial voice in navigation, cards, and post presentation.
 
 ## What is inside
@@ -23,6 +25,8 @@ Ghost themes use Handlebars helpers and template inheritance. You can create rou
 
 The theme also exposes multiple custom settings in Ghost Admin through `package.json`, including navigation layout, typography, header style, feed style, post metadata, and sidebar behavior.
 
+The favicon is controlled through Ghost Admin using the publication icon (`Settings -> Brand -> Icon`). This theme reads that value and outputs favicon tags automatically, so no extra theme setting is required.
+
 ## Development
 
 Install dependencies and start the local build watcher:
@@ -45,6 +49,21 @@ To validate the theme against Ghost's theme rules:
 ```bash
 yarn test
 ```
+
+## Releases
+
+This repository includes a manual GitHub Actions workflow at `.github/workflows/release.yml`.
+
+Use it from the GitHub Actions tab to:
+
+- sync the theme version in `package.json` and `package-lock.json`
+- run the Ghost compatibility checks
+- generate the release zip in `dist/`
+- commit the version bump
+- create and push the git tag
+- publish a GitHub release with the zip attached
+
+The default release target is `0.0.1`, which matches the current theme version.
 
 ## License
 
